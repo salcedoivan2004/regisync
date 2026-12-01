@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, Check, ChevronLeft, CreditCard, Landmark, QrCode, Receipt, Star, Wallet, X, Building2, Loader2 } from "lucide-react";
@@ -10,6 +11,7 @@ import { stageIndex } from "@/lib/workflow";
 import { cn, fmtDate, fmtDateTime, ago } from "@/lib/utils";
 import { ClaimSlip } from "./claim-slip";
 import { Select } from "../ui/primitives";
+import { FloatingPortal } from "../ui/floating-portal";
 import { report } from "../shared";
 
 type Screen = "home" | "pay" | "receipt" | "claim" | "feedback" | "alerts";
@@ -33,7 +35,7 @@ const STUDENT_COPY: Record<string, string> = {
 export function StudentPhone({ requestId, scale = 1 }: { requestId: string; scale?: number }) {
   const req = useStore((s) => s.requests.find((r) => r.id === requestId));
   const pay = useStore((s) => (req?.paymentId ? s.payments.find((p) => p.id === req.paymentId) : undefined));
-  const notes = useStore((s) => s.notifications.filter((n) => n.audience === "student" && n.requestId === requestId));
+  const notes = useStore(useShallow((s) => s.notifications.filter((n) => n.audience === "student" && n.requestId === requestId)));
   const [screen, setScreen] = useState<Screen>("home");
   const [toast, setToast] = useState<string | null>(null);
   const lastNote = notes[0];
@@ -391,6 +393,7 @@ export function StudentPreviewDock() {
   const requests = useStore((s) => s.requests);
   const options = useMemo(() => requests.filter((r) => !r.historical).slice(0, 60), [requests]);
   return (
+    <FloatingPortal>
     <AnimatePresence>
       {open && id && (
         <motion.div
@@ -400,7 +403,7 @@ export function StudentPreviewDock() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 360, damping: 30 }}
-          className="glass-strong fixed bottom-4 right-4 z-[65] w-[330px] rounded-[32px] p-3"
+          className="glass-strong scroll-thin fixed bottom-4 right-4 z-[110] max-h-[calc(100dvh-32px)] w-[330px] overflow-y-auto rounded-[32px] !bg-glass-solid/90 p-3"
           role="dialog"
           aria-label="Student Experience Preview"
         >
@@ -423,5 +426,6 @@ export function StudentPreviewDock() {
         </motion.div>
       )}
     </AnimatePresence>
+    </FloatingPortal>
   );
 }

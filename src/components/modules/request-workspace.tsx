@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useState } from "react";
 import { Smartphone, PauseCircle, PlayCircle, XCircle, FileText, Receipt, History, Printer, ScanSearch, Stamp, Ticket } from "lucide-react";
 import { DOC_TYPES, PAYMENT_METHOD_LABEL, QA_CHECK_LABEL, peso } from "@/lib/catalog";
@@ -46,7 +47,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function WorkspaceBody({ req }: { req: DocRequest }) {
   const role = useStore((s) => s.role);
   const windows = useStore((s) => s.windows);
-  const audit = useStore((s) => s.audit.filter((a) => a.target === req.id || a.target === req.paymentId));
+  const audit = useStore(useShallow((s) => s.audit.filter((a) => a.target === req.id || a.target === req.paymentId)));
   const reassign = useStore((s) => s.reassign);
   const setException = useStore((s) => s.setException);
   const pay = usePaymentFor(req);

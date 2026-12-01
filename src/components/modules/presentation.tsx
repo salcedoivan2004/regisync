@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Play, X, RotateCcw, Check, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Play, X, RotateCcw, Check, Loader2, ChevronsDown, ChevronsUp } from "lucide-react";
 import { toast } from "sonner";
 import { DOC_TYPES } from "@/lib/catalog";
 import { ROLE_META } from "@/lib/roles";
@@ -11,6 +11,7 @@ import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/primitives";
+import { FloatingPortal } from "../ui/floating-portal";
 import { useRoleSwitch } from "../shell/portal-shell";
 import { report } from "../shared";
 
@@ -167,6 +168,8 @@ export function PresentationOverlay() {
   const { go } = useRoleSwitch();
   const [busy, setBusy] = useState(false);
   const [full, setFull] = useState(false);
+  const [mini, setMini] = useState(false);
+  const previewOpen = useStore((s) => s.previewOpen);
   const savedFailure = useRef<number | null>(null);
   const id = p.requestId;
   const step = STEPS[p.step];
@@ -218,13 +221,18 @@ export function PresentationOverlay() {
   };
 
   return (
+    <FloatingPortal>
     <AnimatePresence>
       <motion.div
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 80, opacity: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="glass-strong no-print fixed bottom-4 left-1/2 z-[66] w-[min(760px,calc(100vw-24px))] -translate-x-1/2 rounded-[28px] !bg-glass-solid/95 p-4 sm:p-5"
+        className={cn(
+          "glass-strong no-print fixed bottom-4 z-[120] -translate-x-1/2 rounded-[28px] !bg-glass-solid/95 transition-[left,width] duration-300",
+          mini ? "w-[min(520px,calc(100vw-24px))] p-3" : "w-[min(760px,calc(100vw-24px))] p-4 sm:p-5",
+          previewOpen ? "left-1/2 xl:left-[calc(50%-150px)]" : "left-1/2",
+        )}
         role="region"
         aria-label="Presentation mode"
       >
@@ -235,6 +243,9 @@ export function PresentationOverlay() {
           </span>
           <span className="hidden text-[11.5px] text-ink-4 sm:inline">· as {ROLE_META[role].label}</span>
           <span className="ml-auto font-mono text-[11px] text-ink-3">{id}</span>
+          <Button variant="ghost" size="icon-sm" aria-label={mini ? "Expand presentation panel" : "Minimize presentation panel"} onClick={() => setMini(!mini)}>
+            {mini ? <ChevronsUp size={15} /> : <ChevronsDown size={15} />}
+          </Button>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -258,18 +269,22 @@ export function PresentationOverlay() {
             <X size={16} />
           </Button>
         </div>
-        <div className="mt-2 flex gap-1" aria-hidden>
+        {!mini && <div className="mt-2 flex gap-1" aria-hidden>
           {STEPS.map((_, i) => (
             <button key={i} onClick={() => setP({ step: i })} className={cn("h-1 flex-1 rounded-full transition-colors", i < p.step ? "bg-ink" : i === p.step ? "bg-accent" : "bg-line-strong")} tabIndex={-1} />
           ))}
-        </div>
+        </div>}
+        {mini ? (
+          <div className="mt-1 truncate text-[13px] font-semibold text-ink">{step.title}</div>
+        ) : (
         <AnimatePresence mode="wait">
           <motion.div key={p.step} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }} className="mt-3">
             <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-ink sm:text-[19px]">{step.title}</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{step.narrative}</p>
           </motion.div>
         </AnimatePresence>
-        <div className="mt-4 flex items-center gap-2">
+        )}
+        <div className={cn("flex items-center gap-2", mini ? "mt-2" : "mt-4")}>
           <Button variant="ghost" size="sm" disabled={p.step === 0} onClick={() => setP({ step: p.step - 1 })}>
             <ChevronLeft size={15} /> Back
           </Button>
@@ -287,5 +302,6 @@ export function PresentationOverlay() {
         </div>
       </motion.div>
     </AnimatePresence>
+    </FloatingPortal>
   );
 }
