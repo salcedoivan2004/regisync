@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
-import { DOC_TYPES, STAGE_LABEL, feeBreakdown, peso } from "./catalog";
+import { DOC_TYPES, STAGE_LABEL, applyCatalog, feeBreakdown, peso, type CatalogPatch } from "./catalog";
 import { can, ROLE_META } from "./roles";
 import { generateDemoData, isoDay, type DemoData } from "./seed";
 import type {
@@ -49,6 +49,7 @@ interface State extends DemoData {
   previewOpen: boolean;
   presentation: { active: boolean; step: number; requestId: string | null };
   hydrated: boolean;
+  catalog: Partial<Record<DocTypeId, CatalogPatch>>;
 }
 
 interface Actions {
@@ -99,6 +100,8 @@ interface Actions {
   setFishbone: (f: FishboneState) => void;
 
   markRead: (id?: string) => void;
+  updateCatalog: (id: DocTypeId, patch: CatalogPatch) => Check;
+  resetCatalog: () => void;
 }
 
 export type Store = State & Actions;
@@ -221,6 +224,7 @@ export const useStore = create<Store>()(
         previewOpen: false,
         presentation: { active: false, step: 0, requestId: null },
         hydrated: false,
+        catalog: {},
 
         setRole: (role) => set({ role }),
 
@@ -237,7 +241,9 @@ export const useStore = create<Store>()(
 
         resetDemo: () => {
           const data = generateDemoData();
+          applyCatalog({});
           set({
+            catalog: {},
             ...data,
             notifications: [{ id: uid("NT"), at: nowIso(), title: "Demo data reset", body: "This browser's demonstration dataset was regenerated.", tone: "info", audience: "all", read: false }],
             imported: undefined,
@@ -627,6 +633,25 @@ export const useStore = create<Store>()(
 
         setFishbone: (fishbone) => set({ fishbone }),
 
+        updateCatalog: (id, patch) => {
+          if (!can(get().role, "settings.manage")) return { ok: false, reason: "Only the system administrator can change the document catalog." };
+          if (patch.fee !== undefined && (patch.fee < 0 || patch.fee > 10000)) return { ok: false, reason: "Fee must be between 0 and 10,000." };
+          if (patch.turnaroundDays !== undefined && (patch.turnaroundDays < 0 || patch.turnaroundDays > 60)) return { ok: false, reason: "Turnaround must be 0–60 days." };
+          if (patch.automationEligible && (id === "DIP" || id === "TOR"))
+            return { ok: false, reason: "Diplomas and transcripts require the manual workflow (security paper, legacy records, multiple signatories)." };
+          const catalog = { ...get().catalog, [id]: { ...get().catalog[id], ...patch } };
+          applyCatalog(catalog);
+          set({ catalog });
+          audit("Document catalog updated", id, JSON.stringify(patch));
+          return { ok: true };
+        },
+        resetCatalog: () => {
+          if (!can(get().role, "settings.manage")) return;
+          applyCatalog({});
+          set({ catalog: {} });
+          audit("Document catalog reset to defaults", "catalog");
+        },
+
         markRead: (id) =>
           set((s) => ({ notifications: s.notifications.map((n) => (!id || n.id === id ? { ...n, read: true } : n)) })),
       };
@@ -641,6 +666,7 @@ export const useStore = create<Store>()(
         return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function")) as Partial<Store>;
       },
       onRehydrateStorage: () => (state) => {
+        applyCatalog(state?.catalog ?? {});
         state?.ensureSeeded();
         useStore.setState({ hydrated: true });
       },

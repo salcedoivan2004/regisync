@@ -125,6 +125,19 @@ export const DOC_TYPES: Record<DocTypeId, DocTypeConfig> = {
 
 export const DOC_TYPE_IDS = Object.keys(DOC_TYPES) as DocTypeId[];
 
+/** Pristine copy used to reset configurable catalog values. */
+export const DEFAULT_DOC_TYPES: Record<DocTypeId, DocTypeConfig> = JSON.parse(JSON.stringify(DOC_TYPES));
+
+export type CatalogPatch = Partial<Pick<DocTypeConfig, "fee" | "processingFee" | "turnaroundDays" | "automationEligible">>;
+
+/** Applies persisted admin overrides onto the live catalog. */
+export function applyCatalog(overrides: Partial<Record<DocTypeId, CatalogPatch>>) {
+  for (const id of DOC_TYPE_IDS) {
+    Object.assign(DOC_TYPES[id], DEFAULT_DOC_TYPES[id], overrides[id] ?? {});
+    DOC_TYPES[id].method = DOC_TYPES[id].automationEligible ? "automated" : "manual";
+  }
+}
+
 export const STAGES: Stage[] = [
   "received",
   "awaiting_payment",

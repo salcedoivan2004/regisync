@@ -297,7 +297,7 @@ function ThemeToggle() {
   const next = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
   const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
   return (
-    <Button variant="ghost" size="icon-sm" onClick={() => setTheme(next)} aria-label={`Theme: ${theme}. Switch to ${next}`} suppressHydrationWarning>
+    <Button variant="ghost" size="icon-sm" onClick={() => setTheme(next)} aria-label={`Theme: ${theme ?? "system"}. Switch to ${next}`} suppressHydrationWarning>
       <Icon size={16} />
     </Button>
   );
