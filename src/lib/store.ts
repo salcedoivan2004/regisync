@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist, type PersistStorage } from "zustand/middleware";
 import { DOC_TYPES, STAGE_LABEL, feeBreakdown, peso } from "./catalog";
 import { can, ROLE_META } from "./roles";
 import { generateDemoData, isoDay, type DemoData } from "./seed";
@@ -106,6 +106,53 @@ export type Store = State & Actions;
 const nowIso = () => new Date().toISOString();
 let counter = 0;
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${(counter++).toString(36)}`.toUpperCase();
+
+/**
+ * localStorage wrapper that coalesces frequent writes (e.g. print progress
+ * ticks) into one write per second, and flushes when the page is hidden.
+ * Each browser keeps its own isolated demo dataset.
+ */
+const pending = new Map<string, unknown>();
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+function flush() {
+  flushTimer = null;
+  pending.forEach((v, k) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {
+      /* storage full or unavailable — demo continues in memory */
+    }
+  });
+  pending.clear();
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const throttledStorage: PersistStorage<any> = {
+  getItem: (k) => {
+    try {
+      if (pending.has(k)) return pending.get(k) as never;
+      const raw = localStorage.getItem(k);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+  setItem: (k, v) => {
+    pending.set(k, v);
+    if (!flushTimer) flushTimer = setTimeout(flush, 1000);
+  },
+  removeItem: (k) => {
+    pending.delete(k);
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* ignore */
+    }
+  },
+};
 
 const EMPTY: DemoData = {
   requests: [],
@@ -587,7 +634,7 @@ export const useStore = create<Store>()(
     {
       name: "regisync-demo-v1",
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      storage: throttledStorage,
       partialize: (s) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { role, hydrated, focusRequestId, previewOpen, presentation, ...rest } = s;

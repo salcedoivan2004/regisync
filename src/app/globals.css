@@ -1,26 +1,281 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────────────
+   REGISYNC design tokens — matte glass on warm stone.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #e9e5de;
+  --bg-deep: #dcd6cc;
+  --ink: #1d1c1a;
+  --ink-2: #47443f;
+  --ink-3: #7b776f;
+  --ink-4: #a6a198;
+  --line: rgba(29, 28, 26, 0.09);
+  --line-strong: rgba(29, 28, 26, 0.16);
+
+  --glass: rgba(249, 247, 243, 0.58);
+  --glass-strong: rgba(251, 250, 247, 0.86);
+  --glass-solid: #f8f6f2;
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(40, 32, 20, 0.05),
+    0 8px 24px -8px rgba(40, 32, 20, 0.12), 0 24px 48px -24px rgba(40, 32, 20, 0.14);
+  --float-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 40px -12px rgba(40, 32, 20, 0.28);
+
+  --accent: #9b2c2c;
+  --accent-soft: rgba(155, 44, 44, 0.1);
+  --accent-ink: #fff8f5;
+  --sage: #3f7559;
+  --sage-soft: rgba(63, 117, 89, 0.12);
+  --amber: #a86b12;
+  --amber-soft: rgba(168, 107, 18, 0.13);
+  --rose: #b23a35;
+  --rose-soft: rgba(178, 58, 53, 0.12);
+  --azure: #33698a;
+  --azure-soft: rgba(51, 105, 138, 0.12);
+  --plum: #6d4a7a;
+
+  --c1: #9b2c2c;
+  --c2: #33698a;
+  --c3: #3f7559;
+  --c4: #b8862f;
+  --c5: #6d4a7a;
+  --c6: #2f7c7c;
+  --c7: #8a7f70;
+
+  --blob-1: rgba(197, 112, 92, 0.32);
+  --blob-2: rgba(120, 150, 170, 0.32);
+  --blob-3: rgba(170, 160, 120, 0.3);
+  --grain-opacity: 0.07;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111213;
+  --bg-deep: #0b0c0d;
+  --ink: #ece8e1;
+  --ink-2: #c3beb5;
+  --ink-3: #8f8a82;
+  --ink-4: #5f5b55;
+  --line: rgba(236, 232, 225, 0.08);
+  --line-strong: rgba(236, 232, 225, 0.15);
+
+  --glass: rgba(32, 33, 36, 0.56);
+  --glass-strong: rgba(30, 31, 34, 0.88);
+  --glass-solid: #1b1c1e;
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+  --float-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 48px -12px rgba(0, 0, 0, 0.7);
+
+  --accent: #e0736a;
+  --accent-soft: rgba(224, 115, 106, 0.14);
+  --accent-ink: #1a0f0e;
+  --sage: #7fbf9a;
+  --sage-soft: rgba(127, 191, 154, 0.13);
+  --amber: #e0b05c;
+  --amber-soft: rgba(224, 176, 92, 0.14);
+  --rose: #ef8079;
+  --rose-soft: rgba(239, 128, 121, 0.14);
+  --azure: #7fb3d4;
+  --azure-soft: rgba(127, 179, 212, 0.14);
+  --plum: #b796c4;
+
+  --c1: #e0736a;
+  --c2: #7fb3d4;
+  --c3: #7fbf9a;
+  --c4: #e0b05c;
+  --c5: #b796c4;
+  --c6: #6cc3c0;
+  --c7: #a59c90;
+
+  --blob-1: rgba(155, 60, 50, 0.22);
+  --blob-2: rgba(50, 90, 120, 0.22);
+  --blob-3: rgba(110, 100, 70, 0.16);
+  --grain-opacity: 0.05;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-glass-solid: var(--glass-solid);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-azure: var(--azure);
+  --color-azure-soft: var(--azure-soft);
+  --color-plum: var(--plum);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-serif), "Times New Roman", serif;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* Ambient background: diffuse, desaturated light pools. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(1200px 800px at 10% -10%, var(--blob-1), transparent 60%),
+    radial-gradient(900px 700px at 100% 10%, var(--blob-2), transparent 60%),
+    radial-gradient(1000px 900px at 50% 120%, var(--blob-3), transparent 60%), var(--bg);
+}
+
+/* Film grain — gives glass a sandblasted, matte finish. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@layer components {
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    backdrop-filter: blur(28px) saturate(1.1);
+    -webkit-backdrop-filter: blur(28px) saturate(1.1);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--float-shadow);
+  }
+  .glass-inset {
+    background: color-mix(in oklab, var(--ink) 3.5%, transparent);
+    border: 1px solid var(--line);
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .watermark {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font-family: var(--font-display);
+    font-size: clamp(48px, 9vw, 96px);
+    letter-spacing: 0.2em;
+    color: rgba(155, 44, 44, 0.12);
+    transform: rotate(-28deg);
+    user-select: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* React Flow theming */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-node-border-radius: 12px;
+  --xy-edge-stroke: var(--line-strong);
+  --xy-controls-button-background-color: var(--glass-strong);
+  --xy-controls-button-color: var(--ink-2);
+  --xy-controls-button-border-color: var(--line);
+  --xy-attribution-background-color: transparent;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 25%, var(--line-strong) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 10px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }
